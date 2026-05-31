@@ -1,0 +1,118 @@
+@startuml Main
+title Имитация работы ремонтных бригад ЖЭУ
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+enum Purpose {
+  BASIC
+  ELECTRIC
+  PLUMBING
+  CONSTRUCTION
+  +name2() : String
+}
+
+class Vehicle {
+  - id : int
+  - speed : double
+  - recoveryTime : int
+  - broken : boolean
+  - free : boolean
+  - repairLeft : int
+  + getId() : int
+  + getSpeed() : double
+  + isBroken() : boolean
+  + isFree() : boolean
+  + setFree(f : boolean) : void
+  + breakIt() : void
+  + recoverStep() : void
+}
+
+class Equipment {
+  - id : int
+  - purpose : Purpose
+  - needTool : boolean
+  - wear : double
+  - wearStep : double
+  - distance : double
+  + getId() : int
+  + getPurpose() : Purpose
+  + isNeedTool() : boolean
+  + getWear() : double
+  + getDistance() : double
+  + setDistance(d : double) : void
+  + addWear() : void
+  + isBroken() : boolean
+  + repair() : void
+}
+
+class House {
+  - id : int
+  - distance : double
+  - equipment : ArrayList<Equipment>
+  + getId() : int
+  + getDistance() : double
+  + getEquipment() : ArrayList<Equipment>
+  + addEquipment(e : Equipment) : void
+}
+
+class Brigade {
+  - id : int
+  - spec : Purpose
+  - canTool : boolean
+  - repairTime : int
+  - vehicle : Vehicle
+  - state : int
+  - timeLeft : int
+  - spentTime : double
+  - target : Equipment
+  - targetHouse : House
+  + getId() : int
+  + getSpec() : Purpose
+  + isCanTool() : boolean
+  + getState() : int
+  + getVehicle() : Vehicle
+  + getSpentTime() : double
+  + hasVehicle() : boolean
+  + isFree() : boolean
+  + getSpeed() : double
+  + canDo(e : Equipment) : boolean
+  + giveJob(e : Equipment, h : House) : void
+  + work(vehicles : ArrayList<Vehicle>) : boolean
+  + getTarget() : Equipment
+  + stateText() : String
+}
+
+class Main {
+  - {static} vehicles : ArrayList<Vehicle>
+  - {static} brigades : ArrayList<Brigade>
+  - {static} houses : ArrayList<House>
+  - {static} queue : ArrayList<Equipment>
+  - {static} queueHouse : ArrayList<House>
+  - {static} time : int
+  - {static} totalCount : int
+  - {static} totalTime : double
+  + {static} main(args : String[]) : void
+  - {static} step() : void
+  - {static} saveStat(e : Equipment, t : double) : void
+  - {static} showAverage() : void
+  - {static} showToolCompare() : void
+  - {static} showBrigades(mode : int) : void
+  - {static} showEquipment(minWear : double, mode : int) : void
+  - {static} readInt(sc : Scanner, text : String, def : int) : int
+}
+
+' связи
+House "1" *-- "many" Equipment : содержит >
+Brigade "1" o-- "0..1" Vehicle : использует >
+Equipment "1" --> "1" Purpose : назначение >
+Brigade "1" --> "1" Purpose : специализация >
+Brigade ..> Equipment : ремонтирует
+Brigade ..> House : едет в
+
+Main *-- Vehicle
+Main *-- Brigade
+Main *-- House
+Main ..> Equipment
+
+@enduml
